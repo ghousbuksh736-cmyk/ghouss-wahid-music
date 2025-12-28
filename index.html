@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SULTAN MOBILE ELITE</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Metal+Mania&family=Rubik+Glitch&display=swap');
+
+        body, html { margin: 0; padding: 0; overflow: hidden; background: #000; font-family: 'Metal Mania', cursive; }
+
+        /* LIVE DYNAMIC BACKGROUND (STORM) */
+        #bg-canvas { position: fixed; inset: 0; z-index: -2; }
+
+        /* HEAVY GLITCH OVERLAY */
+        .vignette {
+            position: fixed; inset: 0;
+            background: radial-gradient(circle, transparent 20%, #000 90%);
+            z-index: -1; pointer-events: none;
+        }
+
+        /* START GATE */
+        #gate {
+            position: fixed; inset: 0; background: #000; z-index: 10000;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+        }
+        .ignite-btn {
+            background: #ff0000; color: #fff; border: 4px solid #fff;
+            padding: 15px 50px; font-size: 25px; cursor: pointer;
+            font-family: 'Rubik Glitch'; box-shadow: 0 0 30px #ff0000;
+        }
+
+        /* MAIN UI */
+        #main { display: none; height: 100vh; flex-direction: column; align-items: center; justify-content: center; }
+
+        /* NEON PHOTO FRAMES */
+        .photo-wrap {
+            display: flex; gap: 15px; perspective: 1000px;
+            animation: mobile-shake 0.1s infinite;
+        }
+        .frame {
+            width: 160px; height: 240px; border: 3px solid #ff0000;
+            position: relative; overflow: hidden;
+            box-shadow: 0 0 20px #ff0000; border-radius: 10px;
+        }
+        .frame img { width: 100%; height: 100%; object-fit: cover; filter: brightness(1.2) contrast(1.2); }
+
+        @keyframes mobile-shake {
+            0% { transform: rotate(0.5deg) translate(1px, 1px); }
+            50% { transform: rotate(-0.5deg) translate(-1px, -1px); }
+            100% { transform: rotate(0.5deg) translate(1px, -1px); }
+        }
+
+        /* CHOTA & HEAVY NAME */
+        .names {
+            font-size: 12vw; color: #fff; margin: 15px 0;
+            text-shadow: 0 0 15px #ff0000, 0 0 30px #ff0000;
+            letter-spacing: 5px; text-transform: uppercase;
+        }
+
+        /* CONTROLS (FULL MOBILE SIZE) */
+        .controls {
+            display: flex; gap: 20px; background: rgba(255,0,0,0.15);
+            padding: 10px 40px; border: 2px solid #ff0000; border-radius: 50px;
+        }
+        .btn { background: none; border: none; color: #fff; font-size: 20px; font-weight: 900; cursor: pointer; }
+
+        /* LIVE VISUALIZER */
+        canvas#vis { position: absolute; bottom: 0; width: 100%; height: 50%; z-index: -1; opacity: 0.7; }
+    </style>
+</head>
+<body onclick="launch()">
+
+    <canvas id="bg-canvas"></canvas>
+    <canvas id="vis"></canvas>
+    <div class="vignette"></div>
+
+    <div id="gate">
+        <h1 style="color: #ff0000; letter-spacing: 10px;">SULTAN.SYS</h1>
+        <button class="ignite-btn">ENGAGE</button>
+    </div>
+
+    <div id="main">
+        <div class="photo-wrap">
+            <div class="frame"><img src="wahid.jpg" alt="WAHID"></div>
+            <div class="frame"><img src="ghouss.jpg" alt="GHOUS"></div>
+        </div>
+
+        <h1 class="names">WAHID X GHOUS</h1>
+
+        <div class="controls">
+            <button class="btn" onclick="m('play')">PLAY</button>
+            <button class="btn" style="color:#ff0000" onclick="m('stop')">STOP</button>
+        </div>
+    </div>
+
+    <audio id="sAudio" loop src="sultan.mp3"></audio>
+
+    <script>
+        const bgC = document.getElementById('bg-canvas');
+        const visC = document.getElementById('vis');
+        const bctx = bgC.getContext('2d');
+        const vctx = visC.getContext('2d');
+        const audio = document.getElementById('sAudio');
+
+        bgC.width = visC.width = window.innerWidth;
+        bgC.height = visC.height = window.innerHeight;
+
+        // LIVE MOVING FIRE PARTICLES
+        let stars = [];
+        for(let i=0; i<80; i++) stars.push({x: Math.random()*bgC.width, y: Math.random()*bgC.height, r: Math.random()*2, s: Math.random()*3});
+
+        function animate() {
+            bctx.fillStyle = 'rgba(0,0,0,0.2)';
+            bctx.fillRect(0,0,bgC.width, bgC.height);
+            stars.forEach(p => {
+                bctx.fillStyle = '#ff0000';
+                bctx.beginPath(); bctx.arc(p.x, p.y, p.r, 0, Math.PI*2); bctx.fill();
+                p.y -= p.s; if(p.y < 0) p.y = bgC.height;
+            });
+            requestAnimationFrame(animate);
+        }
+        animate();
+
+        function launch() {
+            audio.play();
+            document.getElementById('gate').style.display = 'none';
+            document.getElementById('main').style.display = 'flex';
+            drawVis();
+        }
+
+        function m(t) { if(t==='play') audio.play(); else { audio.pause(); audio.currentTime=0; }}
+
+        function drawVis() {
+            vctx.clearRect(0,0,visC.width, visC.height);
+            for(let i=0; i<100; i++) {
+                let h = Math.random() * visC.height;
+                vctx.fillStyle = '#ff0000';
+                vctx.fillRect(i*(visC.width/100), visC.height-h, 2, h);
+            }
+            requestAnimationFrame(drawVis);
+        }
+    </script>
+</body>
+</html>
